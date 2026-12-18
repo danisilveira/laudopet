@@ -50,7 +50,7 @@ formAg=function(a){_formAg(a);const v=$('fVal');if(!v)return;const w=v.closest('
 function renderInicio(){
   const h=new Date(),hj=agsDoDia(hoje()).filter(a=>a.status!=='cancelado');const agora=Date.now();
   const prox=hj.find(a=>new Date(a.inicio).getTime()+a.duracao_min*60000>agora);
-  const abertos=LISTA.filter(d=>d.status!=='final').sort((a,b)=>(b.atualizado||0)-(a.atualizado||0));
+  const abertos=LISTA.filter(d=>d.status!=='final').sort((a,b)=>prazoDe(a)-prazoDe(b));
   const revisao=abertos.filter(d=>d.status==='revisao');
   const semLaudo=AGS.filter(a=>a.status!=='cancelado'&&a.status!=='faltou'&&!a.laudo_id&&new Date(a.inicio).getTime()<agora&&new Date(a.inicio).getTime()>agora-30*864e5);
   const mes=hoje().slice(0,7),lm=LANC.filter(l=>l.competencia.startsWith(mes)&&l.status!=='cancelado');
