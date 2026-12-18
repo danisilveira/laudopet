@@ -334,7 +334,7 @@ async function entrar(session){
     $('fLogin').innerHTML=`<h2>Acesso pendente</h2><p>Sua conta (${esc(p.email)}) foi criada, mas ainda não foi liberada.</p><p class="mut">Peça para a Dra. Catherine adicionar seu e-mail em “Equipe e convites”. Depois recarregue esta página.</p><button class="btn pri" type="button" id="rl">Recarregar</button>`;$('rl').onclick=()=>location.reload();return}
   $('vLogin').classList.add('hide');
   const {data:ps}=await SB.from('perfis').select('id,nome,email,papel');PERFIS={};(ps||[]).forEach(x=>PERFIS[x.id]=x);
-  mostrar('lista');await carregarLista();tempoReal();
+  mostrar('lista');await carregarLista();tempoReal();carregarAgenda();
 }
 SB.auth.onAuthStateChange((ev,session)=>{
   if(ev==='PASSWORD_RECOVERY'){setTimeout(novaSenha,0);return}

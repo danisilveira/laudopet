@@ -76,6 +76,28 @@ main{max-width:1400px;margin:auto;padding:24px 16px 80px}
 .st.rascunho{background:#e6ecef;color:#44545c}.st.revisao{background:#fde6c0;color:#7a4b00}.st.final{background:#cdeedd;color:#14573a}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:44px 20px;text-align:center;color:var(--mut)}
 </style>
+<style>
+.mods{background:var(--card);border-bottom:1px solid var(--line)}
+.mods .in{max-width:1400px;margin:auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.mods button{border:0;background:none;padding:12px 16px;min-height:48px;font-weight:800;color:var(--mut);border-bottom:3px solid transparent;flex:none;font-size:16px}
+.mods button.on{color:var(--ink);border-color:var(--acc)}
+.sem{display:flex;gap:6px;align-items:center;margin-bottom:16px}
+.sem .dia{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 2px;display:grid;justify-items:center;min-height:64px}
+.sem .dia small{font-size:12px;color:var(--mut);font-weight:700}.sem .dia b{font-size:20px;font-family:Quicksand}.sem .dia i{font-style:normal;font-size:12px;font-weight:800;color:var(--acc);min-height:16px}
+.sem .dia.hj{border-color:#7fbcd6}.sem .dia.on{background:var(--brand);color:#fff;border-color:var(--brand)}.sem .dia.on small,.sem .dia.on i{color:#fff}
+.agl{display:grid;gap:10px}
+.ag{display:flex;gap:14px;margin:0;border-left:6px solid #9fb3bc}
+.ag.confirmado{border-left-color:#e3a22b}.ag.realizado{border-left-color:var(--ok)}.ag.cancelado,.ag.faltou{opacity:.55}
+.agt{display:grid;align-content:start;text-align:center;min-width:52px}.agt b{font-size:20px;font-family:Quicksand}.agt span{font-size:13px;color:var(--mut)}
+.agc{flex:1}.agc h3{font-size:18px}
+.aga{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.aga .btn{min-height:40px;padding:8px 12px;font-size:14px}.aga a.btn{color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+@media(max-width:520px){.g2,.g3{grid-template-columns:1fr}.ag{gap:10px}.sem .dia b{font-size:17px}}
+</style>
+<nav class="mods hide" id="mods"><div class="in"><button data-m="lista" class="on">Laudos</button><button data-m="agenda">Agenda</button><button data-m="cad">Cadastros</button></div></nav>
+<main id="vAgenda" class="hide"></main>
+<main id="vCad" class="hide"></main>
 <main id="vLista">
   <div class="hero"><div style="flex:1 1 280px"><h2>Laudos</h2><p>Paciente → imagens → análise → PDF</p></div><input class="search" id="q" type="search" placeholder="Buscar paciente, tutor ou requisitante" aria-label="Buscar"></div>
   <div class="seg" id="fStatus"><button data-s="" class="on">Todos</button><button data-s="rascunho">Rascunho</button><button data-s="revisao">Em revisão</button><button data-s="final">Finalizado</button></div>
@@ -255,6 +277,7 @@ table.tgi{width:100%;border-collapse:collapse;font-size:14px}
 <script src="modelos.js"></script>
 <script src="app.js"></script>
 <script src="app2.js"></script>
+<script src="agenda.js"></script>
 
 </body>
 </html>

@@ -74,8 +74,8 @@ async function abrir(id){
   tab=cur.pac.nome?(cur.imgs.length?'ana':'img'):'pac';mostrar('edit');
 }
 function mostrar(v){
-  $('vLista').classList.toggle('hide',v!=='lista');$('vEdit').classList.toggle('hide',v!=='edit');$('bNovo').classList.toggle('hide',v!=='lista');
-  if(v==='edit'){$('eStatus').querySelector('[value=final]').disabled=!ADMIN;$('bDel').classList.toggle('hide',!ADMIN);$('eStatus').value=cur.status;titulo();renderTab()}else{estacionar();sairPresenca();cur=null;renderLista()}
+  $('vEdit').classList.toggle('hide',v!=='edit');
+  if(v==='edit'){['vLista','vAgenda','vCad','mods'].forEach(i=>$(i).classList.add('hide'));$('bNovo').classList.add('hide');$('eStatus').querySelector('[value=final]').disabled=!ADMIN;$('bDel').classList.toggle('hide',!ADMIN);$('eStatus').value=cur.status;titulo();renderTab()}else{estacionar();sairPresenca();cur=null;irModulo(MOD)}
   window.scrollTo(0,0);
 }
 function titulo(){const p=cur.pac;$('eTitulo').textContent=(p.nome||'Novo paciente')+(p.tutor?' · '+p.tutor:'');$('eSub').textContent=[espLabel(p.especie,p.sexo),p.idade,p.req].filter(Boolean).join(' · ')}
