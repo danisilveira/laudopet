@@ -40,7 +40,7 @@ button{cursor:pointer}
 </style>
 <header class="top" id="top"><div class="in">
   <img class="logo" src="logo.jpg" alt="">
-  <div class="brand"><h1>Catherine Bicca Fragoso</h1><small id="who">Laudos de ultrassonografia abdominal</small></div>
+  <div class="brand"><h1>Catherine Bicca Fragoso</h1><small id="who">Portal · agenda, laudos e financeiro</small></div>
   <div class="sp"></div>
   <button class="btn pri hide" id="bNovo">+ Novo laudo</button><div class="menu hide" id="mConta"><button class="btn ghost" id="bConta">Conta</button><div class="pop hide" id="popC"><button id="bEquipe">Equipe e convites</button><button id="bSenha">Trocar senha</button><button id="bSair">Sair</button></div></div>
 </div></header>
@@ -96,6 +96,24 @@ main{max-width:1400px;margin:auto;padding:24px 16px 80px}
 @media(max-width:520px){.g2,.g3{grid-template-columns:1fr}.ag{gap:10px}.sem .dia b{font-size:17px}}
 </style>
 <nav class="mods hide" id="mods"><div class="in"><button data-m="lista" class="on">Laudos</button><button data-m="agenda">Agenda</button><button data-m="cad">Cadastros</button></div></nav>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:2px}
+.kpi small{color:var(--mut);font-weight:700;font-size:13px}.kpi b{font-size:28px;font-family:Quicksand;line-height:1.15}.kpi span{color:var(--mut);font-size:14px}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:22px}.kpi{padding:12px}}
+.kpi.ok b{color:var(--ok)}.kpi.wa b{color:#c27c0e}
+.bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+.ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.ig .card h3{font-size:19px}
+.il{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;text-align:left;min-height:48px}
+.il b{min-width:46px;font-family:Quicksand}.il span{flex:1}.il i{font-style:normal}
+.fl{display:grid;gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card .fl{border:0;border-radius:0}
+.fr{display:flex;gap:10px;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;text-align:left;min-height:56px}
+.fr:last-child{border-bottom:0}.fr.cx{opacity:.5}.fr:hover{background:var(--chip)}
+</style>
+<main id="vInicio" class="hide"></main>
+<main id="vFin" class="hide"></main>
 <main id="vAgenda" class="hide"></main>
 <main id="vCad" class="hide"></main>
 <main id="vLista">
@@ -278,6 +296,7 @@ table.tgi{width:100%;border-collapse:collapse;font-size:14px}
 <script src="app.js"></script>
 <script src="app2.js"></script>
 <script src="agenda.js"></script>
+<script src="financeiro.js"></script>
 
 </body>
 </html>
