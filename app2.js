@@ -160,7 +160,9 @@ function pdf(){
   gerarPdf();
 }
 async function prepImg(i){
-  const im=new Image();im.crossOrigin='anonymous';await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=imgUrl(i)});
+  let src=imgUrl(i);
+  if(i.path&&!/^blob:/.test(src)){const {data,error}=await SB.storage.from('exames').download(i.path);if(!error&&data){src=URL.createObjectURL(data);URLS[i.path]=src}}
+  const im=new Image();if(!/^blob:/.test(src))im.crossOrigin='anonymous';await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=src});
   const k=Math.min(1,1300/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
   const B=(i.b||100)/100,C=(i.c||100)/100;
@@ -215,7 +217,7 @@ async function gerarPdf(){
     for(let k=0;k<ims.length;k++){
       if(k%8===0){doc.addPage();fundo()}
       txt(`Imagens ${k+1}/${ims.length}…`);
-      const q=k%8,cx=q<4?85.05:315.35,cy=[70.9,223.47,376.04,528.61][q%4],BW=194.9,BH=150.25;
+      const q=k%8,cx=q<4?85.05:315.35,cy=[92,236,380,524][q%4],BW=194.9,BH=140;
       try{const r=await prepImg(ims[k]);const s=Math.min(BW/r.w,BH/r.h),w=r.w*s,h=r.h*s;const ix=cx+(BW-w)/2,iy=cy+(BH-h)/2;doc.addImage(r.u,'JPEG',ix,iy,w,h,undefined,'FAST');
         if(cur.sigPdf&&ims[k].sig){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setFillColor(1,59,79);const tw=doc.getTextWidth(ims[k].sig)+8;doc.rect(ix,iy,tw,13,'F');doc.setTextColor(255,255,255);doc.text(ims[k].sig,ix+4,iy+9.5);doc.setTextColor(0,0,0)}}
       catch(e){toast('Uma imagem não pôde entrar no PDF.')}
