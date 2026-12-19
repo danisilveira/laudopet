@@ -12,7 +12,7 @@ const fdata=s=>{if(!s)return'';const[a,m,d]=s.split('-');return d+'/'+m+'/'+a};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const espLabel=(e,s)=>e==='canina'?(s==='M'?'Canino':'Canina'):(s==='M'?'Felino':'Felina');
-const STL={rascunho:'Rascunho',revisao:'Em revisão',final:'Finalizado'};
+const STL={rascunho:'Rascunho',revisao:'Em revisão',devolvido:'Devolvido para ajuste',final:'Finalizado'};
 $('dlSig').innerHTML=SIGLAS.map(s=>`<option value="${s}">`).join('');
 function toast(m,t=3200){const e=$('toast');e.textContent=m;e.classList.remove('hide');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hide'),t)}
 function ago(ms){const s=(Date.now()-ms)/1000;if(s<60)return'agora';if(s<3600)return'há '+Math.floor(s/60)+' min';if(s<86400)return'há '+Math.floor(s/3600)+' h';return'em '+new Date(ms).toLocaleDateString('pt-BR')}
@@ -22,17 +22,17 @@ function novoLaudo(esp,sexo){
   return {id:uid(),pac:{nome:'',tutor:'',especie:esp,sexo,raca:'SRD',peso:'',idade:'',req:'',vet:'',susp:''},
     data:hoje(),titulo:'Relatório ultrassonográfico – Exame abdominal total',orgs,
     tgi:esp==='felina'?TGI.map(([s,r,mx])=>({s,v:'',r,mx})):[],outros:'',imp:SEM_ALT,impAuto:true,
-    refs:esp==='felina'?REFS_GATO:'',imgs:[],sigPdf:false,status:'rascunho',criado:Date.now(),atualizado:Date.now(),por:ME||''};
+    refs:REFS_GATO,imgs:[],sigPdf:false,status:'rascunho',criado:Date.now(),atualizado:Date.now(),por:ME||''};
 }
 
 /* ===================== armazenamento (Supabase) ===================== */
-function deLinha(r){const d=r.dados||{};return {...d,id:r.id,status:r.status,atualizado:Date.parse(r.atualizado_em),por:r.atualizado_por,finPor:r.finalizado_por,finEm:r.finalizado_em}}
+function deLinha(r){const d=r.dados||{};return {...d,id:r.id,status:r.status,atualizado:Date.parse(r.atualizado_em),por:r.atualizado_por,finPor:r.finalizado_por,finEm:r.finalizado_em,numero:r.numero,codigo:r.codigo,retificado:r.retificado_em}}
 async function salvarDoc(d){
   const body=JSON.parse(JSON.stringify(d));body.imgs=(body.imgs||[]).filter(i=>i.path).map(({url,...r})=>r);
-  ['por','finPor','finEm','atualizado'].forEach(k=>delete body[k]);
+  ['por','finPor','finEm','atualizado','numero','codigo','retificado'].forEach(k=>delete body[k]);
   const {data,error}=await SB.from('laudos').upsert({id:d.id,dados:body,status:d.status}).select().single();
   if(error)throw error;
-  const n=deLinha(data);if(cur&&cur.id===n.id){cur.atualizado=n.atualizado;cur.por=n.por;cur.finPor=n.finPor;cur.finEm=n.finEm}
+  const n=deLinha(data);if(cur&&cur.id===n.id){cur.atualizado=n.atualizado;cur.por=n.por;cur.finPor=n.finPor;cur.finEm=n.finEm;cur.numero=n.numero;cur.codigo=n.codigo;cur.retificado=n.retificado}
   const i=LISTA.findIndex(x=>x.id===n.id);if(i>=0)LISTA[i]=n;else LISTA.push(n);
 }
 async function apagarDoc(id){

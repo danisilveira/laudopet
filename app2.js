@@ -170,12 +170,12 @@ async function prepImg(i){
   return {u:c.toDataURL('image/jpeg',.88),w:c.width,h:c.height};
 }
 function nomeArq(){const p=cur.pac;return [p.nome,p.tutor,p.req,p.vet].filter(Boolean).join('_').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,'_').toUpperCase()||'LAUDO'}
-async function gerarPdf(){
+async function gerarPdf(opts={}){
   const btn=$('bPdf');const txt=b=>{if(btn){btn.disabled=!!b;btn.textContent=b||'Gerar PDF'}};txt('Gerando…');
   try{
     const jsPDF=await carregaJs();const [cab,ass,rod,wm]=await Promise.all([dataUrl('cab.jpg'),dataUrl('ass.jpg'),dataUrl('rod.jpg'),dataUrl('marca.jpg')]);
     const doc=new jsPDF({unit:'pt',format:'a4'});const PW=595.28,X=85,WD=425,TOP=92,BOT=668,FS=10,LH=12.2;
-    const fundo=()=>{doc.addImage(cab,'JPEG',0,0,PW,79.98,'cab','FAST');doc.addImage(ass,'JPEG',0,669.30,PW,107.34,'ass','FAST');doc.addImage(rod,'JPEG',0,776.64,PW,65.25,'rod','FAST');doc.addImage(wm,'JPEG',85,228.75,425,313.25,'wm','FAST')};
+    const fundo=()=>{doc.addImage(cab,'JPEG',0,0,PW,79.98,'cab','FAST');doc.addImage(ass,'JPEG',0,669.30,PW,107.34,'ass','FAST');doc.addImage(rod,'JPEG',0,776.64,PW,65.25,'rod','FAST');if(cur.status!=='final'){doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(200,60,40);const t='PRÉVIA · LAUDO AINDA NÃO FINALIZADO';doc.text(t,PW/2-doc.getTextWidth(t)/2,86);doc.setTextColor(0,0,0);doc.setFontSize(10)}doc.addImage(wm,'JPEG',85,228.75,425,313.25,'wm','FAST')};
     fundo();let y;
     const nova=()=>{doc.addPage();fundo();y=TOP};
     const p=cur.pac;
@@ -186,6 +186,8 @@ async function gerarPdf(){
       doc.text(fit2(r[0]+': '+(r[1]||''),210),81,y+10.5);doc.text(fit2(r[2]+': '+(r[3]||''),215),301,y+10.5);y+=16.25});
     y+=18;doc.setFont('helvetica','bold');
     [cur.titulo,fdata(cur.data)].forEach(s=>{const w=doc.getTextWidth(s);doc.text(s,PW/2-w/2,y);doc.setLineWidth(.6);doc.line(PW/2-w/2,y+1.5,PW/2+w/2,y+1.5);y+=LH});
+    if(cur.status==='final'&&cur.numero){doc.setFont('helvetica','normal');doc.setFontSize(8);const t='Laudo nº '+cur.numero+' · Código de verificação '+cur.codigo+' · laudos-catherine-bicca.vercel.app/?v='+cur.codigo;doc.text(t,PW/2-doc.getTextWidth(t)/2,y);y+=10;
+      if(cur.retificado){doc.setFont('helvetica','bold');const r='Laudo retificado em '+new Date(cur.retificado).toLocaleDateString('pt-BR')+' (substitui a versão anterior)';doc.text(r,PW/2-doc.getTextWidth(r)/2,y);y+=10}doc.setFontSize(10)}
     y+=LH;
     const limpa=s=>s.replace(/__/g,'   ');
     function rich(segs,o={}){
@@ -224,9 +226,10 @@ async function gerarPdf(){
     }
     const nome=nomeArq();
     const blob=doc.output('blob');
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
-    try{const path=cur.id+'/laudo.pdf';const {error}=await SB.storage.from('exames').upload(path,blob,{upsert:true,contentType:'application/pdf'});if(!error){cur.pdf={path,em:Date.now(),por:ME};if(!somenteLeitura())marcar()}}catch(e){}
-    toast('PDF gerado e guardado no laudo.');
+    if(opts.baixar!==false){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
+    let salvo=null;try{const path=cur.id+'/laudo.pdf';const {error}=await SB.storage.from('exames').upload(path,blob,{upsert:true,contentType:'application/pdf'});if(!error){salvo=path;cur.pdf={path,em:Date.now(),por:ME,status:cur.status,numero:cur.numero||null};if(!somenteLeitura())marcar()}}catch(e){}
+    if(opts.baixar!==false)toast('PDF gerado e guardado no laudo.');
+    txt('');return salvo;
   }catch(e){toast(e.message||'Erro ao gerar o PDF',5000)}
   txt('');
 }

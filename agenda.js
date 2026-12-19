@@ -113,7 +113,8 @@ function formAg(a){
     <label class="f">Duração<select id="fDur">${[20,30,40,50,60,90,120].map(m=>`<option value="${m}"${(a.duracao_min||40)===m?' selected':''}>${m} min</option>`).join('')}</select></label></div>
    <div class="opt" id="fLoc"><button data-v="clinica">Na clínica</button><button data-v="domicilio">Domicílio</button></div>
    <div id="fCliW">${I('fCli','Clínica',c.nome||'','list="dlCli" autocomplete="off"')}<datalist id="dlCli">${CLIN.map(x=>`<option value="${esc(x.nome)}">`).join('')}</datalist></div>
-   <div class="g2">${I('fTut','Tutor',t.nome||'','list="dlTut" autocomplete="off"')}${I('fTel','Telefone do tutor',t.telefone||'','type="tel" inputmode="tel"')}</div>
+   <div class="g2">${I('fTut','Tutor',t.nome||'','list="dlTut" autocomplete="off"')}${I('fTel','WhatsApp do tutor',t.telefone||'','type="tel" inputmode="tel"')}</div>
+   ${I('fMail','E-mail do tutor',t.email||'','type="email" autocomplete="off"')}
    <datalist id="dlTut">${TUT.map(x=>`<option value="${esc(x.nome)}">`).join('')}</datalist>
    <div id="fEndW">${I('fEnd','Endereço do atendimento',a.endereco||t.endereco||'','autocomplete="street-address"')}</div>
    <div class="g2">${I('fPac','Paciente',p.nome||'','list="dlPac" autocomplete="off"')}${I('fRaca','Raça',p.raca||'SRD')}</div>
@@ -136,7 +137,7 @@ function formAg(a){
   opt('fLoc','local');opt('fPag','pag');opt('fEsp','esp');opt('fSx','sx');
   const pacsDo=()=>{const tt=TUT.find(x=>x.nome.toLowerCase()===$('fTut').value.trim().toLowerCase());$('dlPac').innerHTML=PAC.filter(x=>!tt||x.tutor_id===tt.id).map(x=>`<option value="${esc(x.nome)}">`).join('');return tt};
   pacsDo();
-  $('fTut').addEventListener('change',()=>{const tt=pacsDo();if(tt){if(!$('fTel').value)$('fTel').value=tt.telefone;if(!$('fEnd').value)$('fEnd').value=tt.endereco}});
+  $('fTut').addEventListener('change',()=>{const tt=pacsDo();if(tt){if(!$('fTel').value)$('fTel').value=tt.telefone;if(!$('fMail').value)$('fMail').value=tt.email||'';if(!$('fEnd').value)$('fEnd').value=tt.endereco}});
   $('fPac').addEventListener('change',()=>{const tt=pacsDo();const pp=PAC.find(x=>x.nome.toLowerCase()===$('fPac').value.trim().toLowerCase()&&(!tt||x.tutor_id===tt.id));if(pp){$('fRaca').value=pp.raca;$('fNasc').value=pp.nascimento||'';opt('fEsp','esp');st.esp=pp.especie;st.sx=pp.sexo;$('fEsp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===pp.especie));$('fSx').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===pp.sexo))}});
   $('fCli').addEventListener('change',()=>{const cc=CLIN.find(x=>x.nome.toLowerCase()===$('fCli').value.trim().toLowerCase());if(cc&&!a.id){/* clínica com cobrança mensal: pagador clínica */st.pag='clinica';$('fPag').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==='clinica'));vis()}});
   $('fCan').onclick=()=>$('dlg').classList.add('hide');
@@ -152,9 +153,9 @@ function formAg(a){
     try{
       let cli=null;if(st.local==='clinica'&&$('fCli').value.trim()){const nm=$('fCli').value.trim();cli=CLIN.find(x=>x.nome.toLowerCase()===nm.toLowerCase());
         if(!cli){const r=await SB.from('clinicas').insert({nome:nm}).select().single();if(r.error)throw r.error;cli=r.data;CLIN.push(cli)}}
-      let tut=null;if(tnome){tut=TUT.find(x=>x.nome.toLowerCase()===tnome.toLowerCase());const tel=$('fTel').value.trim(),end=st.local==='domicilio'?$('fEnd').value.trim():'';
-        if(!tut){const r=await SB.from('tutores').insert({nome:tnome,telefone:tel,endereco:end}).select().single();if(r.error)throw r.error;tut=r.data;TUT.push(tut)}
-        else if((tel&&tel!==tut.telefone)||(end&&end!==tut.endereco)){const up={};if(tel)up.telefone=tel;if(end)up.endereco=end;await SB.from('tutores').update(up).eq('id',tut.id);Object.assign(tut,up)}}
+      let tut=null;if(tnome){tut=TUT.find(x=>x.nome.toLowerCase()===tnome.toLowerCase());const tel=$('fTel').value.trim(),mail=$('fMail').value.trim(),end=st.local==='domicilio'?$('fEnd').value.trim():'';
+        if(!tut){const r=await SB.from('tutores').insert({nome:tnome,telefone:tel,email:mail,endereco:end}).select().single();if(r.error)throw r.error;tut=r.data;TUT.push(tut)}
+        else if((tel&&tel!==tut.telefone)||(mail&&mail!==tut.email)||(end&&end!==tut.endereco)){const up={};if(tel)up.telefone=tel;if(mail)up.email=mail;if(end)up.endereco=end;await SB.from('tutores').update(up).eq('id',tut.id);Object.assign(tut,up)}}
       let pac=null;if(pnome){pac=PAC.find(x=>x.nome.toLowerCase()===pnome.toLowerCase()&&(x.tutor_id===(tut&&tut.id)||(!tut&&!x.tutor_id)));
         const dados={nome:pnome,especie:st.esp,sexo:st.sx,raca:$('fRaca').value.trim()||'SRD',nascimento:$('fNasc').value||null,tutor_id:tut?tut.id:null};
         if(!pac){const r=await SB.from('pacientes').insert(dados).select().single();if(r.error)throw r.error;pac=r.data;PAC.push(pac)}
@@ -199,8 +200,8 @@ function formCad(id){
   const tb=cadAba,arr={tutores:TUT,pacientes:PAC,clinicas:CLIN}[tb],o=id?porId(arr,id):{};
   const I=(k,l,o2='')=>`<label class="f">${l}<input data-k="${k}" value="${esc(o[k]??'')}" ${o2}></label>`;
   let campos='';
-  if(tb==='tutores')campos=I('nome','Nome')+I('telefone','Telefone','type="tel"')+I('endereco','Endereço')+I('obs','Observações');
-  if(tb==='clinicas')campos=I('nome','Nome')+I('telefone','Telefone','type="tel"')+I('contato','Contato')+I('endereco','Endereço')+`<label class="f">Cobrança<select data-k="cobranca"><option value="por_exame"${o.cobranca!=='mensal'?' selected':''}>Por exame</option><option value="mensal"${o.cobranca==='mensal'?' selected':''}>Mensal</option></select></label>`+I('obs','Observações');
+  if(tb==='tutores')campos=I('nome','Nome')+I('telefone','WhatsApp','type="tel"')+I('email','E-mail','type="email"')+I('endereco','Endereço')+I('obs','Observações');
+  if(tb==='clinicas')campos=I('nome','Nome')+I('telefone','WhatsApp','type="tel"')+I('email','E-mail','type="email"')+I('contato','Contato')+I('endereco','Endereço')+`<label class="f">Cobrança<select data-k="cobranca"><option value="por_exame"${o.cobranca!=='mensal'?' selected':''}>Por exame</option><option value="mensal"${o.cobranca==='mensal'?' selected':''}>Mensal</option></select></label>`+I('obs','Observações');
   if(tb==='pacientes')campos=I('nome','Nome')+`<label class="f">Espécie<select data-k="especie"><option value="canina"${o.especie!=='felina'?' selected':''}>Cão</option><option value="felina"${o.especie==='felina'?' selected':''}>Gato</option></select></label><label class="f">Sexo<select data-k="sexo"><option value="M"${o.sexo!=='F'?' selected':''}>Macho</option><option value="F"${o.sexo==='F'?' selected':''}>Fêmea</option></select></label>`+I('raca','Raça')+I('nascimento','Nascimento','type="date"')+`<label class="f">Tutor<select data-k="tutor_id"><option value="">—</option>${TUT.map(t=>`<option value="${esc(t.id)}"${o.tutor_id===t.id?' selected':''}>${esc(t.nome)}</option>`).join('')}</select></label>`+I('obs','Observações');
   const hist=id?AGS.filter(a=>a.tutor_id===id||a.paciente_id===id||a.clinica_id===id).sort((a,b)=>a.inicio<b.inicio?1:-1).slice(0,8):[];
   dialogo(`<h3>${id?'Editar':'Novo'} ${({tutores:'tutor',pacientes:'paciente',clinicas:'clínica'})[tb]}</h3>${campos}

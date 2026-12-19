@@ -118,13 +118,21 @@ main{max-width:1400px;margin:auto;padding:24px 16px 80px}
 .alerta{background:#fde6c0;color:#5a3a00;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:grid;gap:2px}
 .alerta.atr{background:#fadbd3;color:#7a2210}.alerta span{font-size:14px}
 </style>
+<style>
+.st.devolvido{background:#fadbd3;color:#9a2b12}.lc.devolvido{border-left-color:var(--acc)}
+.nota textarea{border-color:#e3a22b;background:light-dark(#fff8ea,#2f2610)}
+.nota-v{background:light-dark(#fff3d6,#2f2610);border-left:4px solid #e3a22b;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+details.ant{background:var(--chip);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+details.ant summary{cursor:pointer;font-weight:700;color:var(--mut)}details.ant p{margin:6px 0 0}
+a.btn.dis{opacity:.45}a.btn.ghost{color:var(--ink)}a.btn.pri{color:#fff}
+</style>
 <main id="vInicio" class="hide"></main>
 <main id="vFin" class="hide"></main>
 <main id="vAgenda" class="hide"></main>
 <main id="vCad" class="hide"></main>
 <main id="vLista">
   <div class="hero"><div style="flex:1 1 280px"><h2>Laudos</h2><p>Paciente → imagens → análise → PDF</p></div><input class="search" id="q" type="search" placeholder="Buscar paciente, tutor ou requisitante" aria-label="Buscar"></div>
-  <div class="seg" id="fStatus"><button data-s="" class="on">Todos</button><button data-s="rascunho">Rascunho</button><button data-s="revisao">Em revisão</button><button data-s="final">Finalizado</button></div>
+  <div class="seg" id="fStatus"><button data-s="" class="on">Todos</button><button data-s="rascunho">Rascunho</button><button data-s="revisao">Em revisão</button><button data-s="devolvido">Devolvido</button><button data-s="final">Finalizado</button></div>
   <div class="cards" id="lista"><div class="empty">Carregando laudos…</div></div>
 </main>
 
@@ -164,7 +172,7 @@ textarea{resize:vertical;line-height:1.5}
       <button data-t="ana"><i>3</i><span>Análise</span></button><span class="ar">›</span>
       <button data-t="pdf"><i>4</i><span>Laudo e PDF</span></button>
     </nav>
-    <select id="eStatus" aria-label="Status"><option value="rascunho">Rascunho</option><option value="revisao">Em revisão</option><option value="final">Finalizado</option></select>
+    <select id="eStatus" aria-label="Status"><option value="rascunho">Rascunho</option><option value="revisao">Em revisão</option><option value="devolvido">Devolvido para ajuste</option><option value="final">Finalizado</option></select>
     <div class="menu"><button class="btn ghost" id="bMais" aria-label="Mais ações">⋯</button>
       <div class="pop hide" id="pop"><button id="bPdfM">Gerar PDF</button><button id="bDup">Duplicar laudo</button><button id="bModelo">Recarregar modelo dos órgãos</button><button id="bHist">Histórico e último PDF</button><button id="bDel" style="color:var(--acc)">Excluir laudo</button></div></div>
   </div></div>
@@ -304,6 +312,7 @@ table.tgi{width:100%;border-collapse:collapse;font-size:14px}
 <script src="agenda.js"></script>
 <script src="financeiro.js"></script>
 <script src="prazos.js"></script>
+<script src="laudo2.js"></script>
 
 </body>
 </html>
