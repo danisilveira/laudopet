@@ -213,6 +213,9 @@ function normalizarOrgs(d){
   if(!d||!d.orgs)return false;let mudou=false;const esp=d.pac.especie,sx=d.pac.sexo;
   const ut=d.orgs.find(o=>o.k==='ut');
   if(ut&&ut.text==='Não individualizados neste exame.'&&!ut.chips.length){ut.text=tpl(esp,'ut').text;ut.on=sx==='F';ut.m={};mudou=true}
+  /* texto antigo com ovários e útero juntos: separa nos dois órgãos */
+  if(ut&&!d.orgs.some(o=>o.k==='ov')){const m=ut.text.match(/Ov[áa]rios\s*:\s*([\s\S]*?)\s*Corpo e cornos uterinos\s*:\s*([\s\S]*)$/i);
+    if(m){const iu=d.orgs.indexOf(ut);d.orgs.splice(iu,0,{k:'ov',on:ut.on,text:m[1].trim(),chips:[],m:{},prev:{}});ut.text=m[2].trim();mudou=true}}
   const ord=modelo(esp).map(t=>t.k);
   ord.forEach((k,i)=>{if(d.orgs.some(o=>o.k===k))return;const t=tpl(esp,k);
     const novo={k,on:!t.off&&(!t.sex||t.sex===sx),text:t.text,chips:[],m:{},prev:{}};
