@@ -131,7 +131,7 @@ async function enviarLaudo(){
       w.href=t?'https://wa.me/55'+t+'?text='+encodeURIComponent(tx):'#';w.classList.toggle('dis',!t);
       $(id+'E').href=m?'mailto:'+m+'?subject='+encodeURIComponent('Laudo de ultrassonografia'+(p.nome?' · '+p.nome:''))+'&body='+encodeURIComponent(tx):'#';$(id+'E').classList.toggle('dis',!m)};
     [id+'T',id+'M','dMsg'].forEach(i=>$(i).addEventListener('input',upd));upd();
-    const salvaCad=async()=>{if(!reg)return;const up={};const t=$(id+'T').value.trim(),m=$(id+'M').value.trim();if(t&&t!==reg.telefone)up.telefone=t;if(m&&m!==reg.email)up.email=m;
+    const salvaCad=async()=>{if(!reg||!reg.id)return;const up={};const t=$(id+'T').value.trim(),m=$(id+'M').value.trim();if(t&&t!==reg.telefone)up.telefone=t;if(m&&m!==reg.email)up.email=m;
       if(Object.keys(up).length){await SB.from(reg===tut?'tutores':'clinicas').update(up).eq('id',reg.id);Object.assign(reg,up)}};
     const log=canal=>{cur.envios=[...(cur.envios||[]),{canal,para:rot,em:Date.now()}];marcar();salvaCad()};
     w.addEventListener('click',e=>{if(w.classList.contains('dis')){e.preventDefault();toast('Preencha o WhatsApp.');return}log('WhatsApp')});
@@ -160,3 +160,50 @@ const _renderInicio3=renderInicio;
 renderInicio=function(){_renderInicio3();const dv=LISTA.filter(d=>d.status==='devolvido');if(!dv.length)return;
   const el=document.createElement('div');el.className='alerta';el.innerHTML=`<b>${dv.length} laudo${dv.length>1?'s':''} devolvido${dv.length>1?'s':''} para ajuste</b><span>${dv.slice(0,4).map(d=>esc((d.pac?.nome||'Sem nome')+(d.notaRev?': '+d.notaRev:''))).join(' · ')}</span>`;
   el.style.cursor='pointer';el.onclick=()=>abrir(dv[0].id);$('vInicio').querySelector('.hero').after(el)};
+
+/* ---------- Paciente: contato do tutor no laudo (com ou sem agendamento) ---------- */
+let syncT=null;
+const _tPac=tPac;
+tPac=function(){_tPac();
+  const p=cur.pac,ag=AGS.find(a=>a.laudo_id===cur.id)||AGS.find(a=>a.id===cur.agId);
+  const tut=(ag&&porId(TUT,ag.tutor_id))||TUT.find(x=>x.nome.toLowerCase()===(p.tutor||'').trim().toLowerCase());
+  cur.contato=cur.contato||{wa:tut?tut.telefone:'',email:tut?tut.email:'',end:tut?tut.endereco:''};
+  const c=cur.contato;
+  const card=document.createElement('div');card.className='card';
+  card.innerHTML=`<h3 style="font-size:20px;margin-bottom:4px">Contato do tutor</h3><p class="mut" style="margin:0 0 12px">${ag?'Veio do agendamento.':'Laudo sem agendamento: o que você preencher aqui vai para o cadastro do tutor e é usado no envio do laudo.'}</p>
+   <div class="grid2"><label class="f">WhatsApp<input id="cWa" type="tel" inputmode="tel" value="${esc(c.wa||'')}" placeholder="48 99999-0000"></label>
+   <label class="f">E-mail<input id="cMail" type="email" value="${esc(c.email||'')}" placeholder="tutor@email.com"></label>
+   <label class="f">Endereço (domicílio)<input id="cEnd" value="${esc(c.end||'')}"></label></div><p class="mut" id="cSt" style="margin:8px 0 0"></p>`;
+  $('pane').querySelector('.card').after(card);
+  /* autocompletar tutor e paciente pelo cadastro */
+  const ti=$('pane').querySelector('[data-p=tutor]'),ni=$('pane').querySelector('[data-p=nome]');
+  ti.setAttribute('list','dlTutP');ti.setAttribute('autocomplete','off');ni.setAttribute('list','dlPacP');ni.setAttribute('autocomplete','off');
+  card.insertAdjacentHTML('beforeend',`<datalist id="dlTutP">${TUT.map(t=>`<option value="${esc(t.nome)}">`).join('')}</datalist><datalist id="dlPacP"></datalist>`);
+  const pacs=()=>{const tt=TUT.find(x=>x.nome.toLowerCase()===ti.value.trim().toLowerCase());$('dlPacP').innerHTML=PAC.filter(x=>!tt||x.tutor_id===tt.id).map(x=>`<option value="${esc(x.nome)}">`).join('');return tt};
+  pacs();
+  const CAMPOS=[['cWa','telefone','wa'],['cMail','email','email'],['cEnd','endereco','end']];
+  ti.addEventListener('change',()=>{const tt=pacs();const nm=ti.value.trim().toLowerCase();
+    if(c.de&&c.de.toLowerCase()!==nm){const ant=TUT.find(x=>x.nome.toLowerCase()===c.de.toLowerCase());CAMPOS.forEach(([i,k,ck])=>{if(ant&&$(i).value===(ant[k]||'')){$(i).value='';c[ck]=''}});c.de=null}
+    if(tt){CAMPOS.forEach(([i,k,ck])=>{if(!$(i).value&&tt[k]){$(i).value=tt[k];c[ck]=tt[k]}});c.de=tt.nome}
+    marcar();agSync()});
+  ni.addEventListener('change',()=>{const tt=pacs();const pp=PAC.find(x=>x.nome.toLowerCase()===ni.value.trim().toLowerCase()&&(!tt||x.tutor_id===tt.id));if(!pp)return;
+    if(pp.especie!==p.especie)toast('No cadastro, '+pp.nome+' é '+(pp.especie==='felina'?'gato':'cão')+'. Para trocar a espécie use ⋯ › Recarregar modelo.',6000);
+    const sx=$('pane').querySelector('[data-p=sexo]');if(pp.sexo!==p.sexo){sx.value=pp.sexo;sx.dispatchEvent(new Event('input'))}
+    const r=$('pane').querySelector('[data-p=raca]');if(pp.raca){r.value=pp.raca;p.raca=pp.raca}
+    const id=idadeDe(pp.nascimento);const ii=$('pane').querySelector('[data-p=idade]');if(id&&!ii.value){ii.value=id;p.idade=id}marcar()});
+  [['cWa','wa'],['cMail','email'],['cEnd','end']].forEach(([i,k])=>$(i).addEventListener('input',e=>{c[k]=e.target.value.trim();marcar();agSync()}));
+};
+function agSync(){clearTimeout(syncT);syncT=setTimeout(sincronizarTutor,1500)}
+async function sincronizarTutor(){
+  if(!cur||!cur.pac.tutor||!cur.pac.tutor.trim()||somenteLeitura())return;const c=cur.contato||{};if(!c.wa&&!c.email&&!c.end)return;
+  const nm=cur.pac.tutor.trim();const ag=AGS.find(a=>a.laudo_id===cur.id)||AGS.find(a=>a.id===cur.agId);
+  let tut=(ag&&porId(TUT,ag.tutor_id))||TUT.find(x=>x.nome.toLowerCase()===nm.toLowerCase());
+  const dados={telefone:c.wa||'',email:c.email||'',endereco:c.end||''};
+  try{
+    if(!tut){const r=await SB.from('tutores').insert({nome:nm,...dados}).select().single();if(r.error)throw r.error;tut=r.data;TUT.push(tut)}
+    else{const up={};Object.keys(dados).forEach(k=>{if(dados[k]&&dados[k]!==tut[k])up[k]=dados[k]});if(!Object.keys(up).length)return;const r=await SB.from('tutores').update(up).eq('id',tut.id);if(r.error)throw r.error;Object.assign(tut,up)}
+    const s=$('cSt');if(s)s.textContent='Salvo no cadastro de '+tut.nome+'.';
+  }catch(e){const s=$('cSt');if(s)s.textContent='Não consegui salvar no cadastro: '+(e.message||e)}
+}
+const _contatos=contatos;
+contatos=function(){const r=_contatos();const c=cur.contato;if(c&&(c.wa||c.email)){r.tut=r.tut?{...r.tut,telefone:c.wa||r.tut.telefone,email:c.email||r.tut.email}:{telefone:c.wa||'',email:c.email||''}}return r};
