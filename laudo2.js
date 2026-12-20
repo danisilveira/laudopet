@@ -221,7 +221,11 @@ function normalizarOrgs(d){
     const novo={k,on:!t.off&&(!t.sex||t.sex===sx),text:t.text,chips:[],m:{},prev:{}};
     const depois=ord.slice(i+1).map(x=>d.orgs.findIndex(o=>o.k===x)).filter(x=>x>=0);
     d.orgs.splice(depois.length?Math.min(...depois):d.orgs.length,0,novo);mudou=true});
+  if(d.impAuto&&(d.imp===SEM_ALT||!d.imp)){d.imp=gerarImpDe(d);mudou=true}
   return mudou;
 }
 const _abrir=abrir;
 abrir=async function(id){await _abrir(id);if(cur&&normalizarOrgs(cur)&&!somenteLeitura()){marcar();if(tab==='ana')renderTab()}};
+
+const _novoLaudo=novoLaudo;
+novoLaudo=function(e,s){const n=_novoLaudo(e,s);n.imp=gerarImpDe(n);return n};

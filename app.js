@@ -21,7 +21,7 @@ function novoLaudo(esp,sexo){
   const orgs=modelo(esp).map(o=>({k:o.k,on:!o.off&&(!o.sex||o.sex===sexo),text:o.text,chips:[],m:{},prev:{}}));
   return {id:uid(),pac:{nome:'',tutor:'',especie:esp,sexo,raca:'SRD',peso:'',idade:'',req:'',vet:'',susp:''},
     data:hoje(),titulo:'Relatório ultrassonográfico – Exame abdominal total',orgs,
-    tgi:esp==='felina'?TGI.map(([s,r,mx])=>({s,v:'',r,mx})):[],outros:'',imp:SEM_ALT,impAuto:true,
+    tgi:esp==='felina'?TGI.map(([s,r,mx])=>({s,v:'',r,mx})):[],outros:'',imp:'',impAuto:true,
     refs:REFS_GATO,imgs:[],sigPdf:false,status:'rascunho',criado:Date.now(),atualizado:Date.now(),por:ME||''};
 }
 

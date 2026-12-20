@@ -85,14 +85,16 @@ function inputOrg(e){
 }
 
 /* --- 4. laudo e PDF --- */
-function gerarImp(){
+function gerarImpDe(d){
+  /* uma linha "Imagens ... sugerem:" para cada órgão do laudo; as alterações marcadas já entram preenchidas.
+     Linhas que ficarem vazias não saem no PDF. */
   const L=[];
-  cur.orgs.forEach(o=>{if(!o.on)return;const t=tpl(cur.pac.especie,o.k);if(!t||!t.imp)return;
+  d.orgs.forEach(o=>{if(!o.on)return;const t=tpl(d.pac.especie,o.k);if(!t||!t.imp)return;
     const it=o.chips.map(id=>t.chips.find(c=>c.id===id)).filter(c=>c&&c.imp).map(c=>c.imp);
-    if(it.length)L.push(t.imp+': '+it.join(' / '))});
-  if(!L.length)return SEM_ALT;
-  return L.map((l,i)=>l.replace(/[;.]$/,'')+(i===L.length-1?'.':';')).join('\n');
+    L.push(t.imp+': '+it.join(' / '))});
+  return L.join('\n');
 }
+function gerarImp(){return gerarImpDe(cur)}
 function autoImp(){if(cur.impAuto)cur.imp=gerarImp()}
 function tPdf(){
   const L=pendencias(),ni=cur.imgs.filter(i=>i.on).length;
@@ -128,7 +130,12 @@ function blocos(){
   return B;
 }
 function hl(s){return esc(s).replace(/__/g,'<span class="pend">__</span>')}
-function impLinhas(){return cur.imp.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?sugerem?:)\s*(.*)$/i);return m?{b:m[1],t:m[2]}:{b:'',t:s}})}
+function impLinhas(){
+  const L=cur.imp.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?sugerem?:)\s*(.*)$/i);return m?{b:m[1],t:m[2]}:{b:'',t:s}})
+    .filter(l=>!l.b||l.t.replace(/[;.\s]/g,''));
+  if(!L.length)return[{b:'',t:SEM_ALT}];
+  return L.map((l,i)=>({...l,t:l.t.replace(/[;.]\s*$/,'')+(i===L.length-1?'.':';')}));
+}
 function prev(){
   const el=$('prev');if(!el)return;const p=cur.pac;
   const pt=[['Nome',p.nome],['Tutor',p.tutor],['Espécie',espLabel(p.especie,p.sexo)],['Requisitante',p.req],['Sexo',p.sexo==='M'?'Macho':'Fêmea'],['Médico(a) Veterinário(a)',p.vet],['Raça',p.raca],['Peso',p.peso],['Idade',p.idade],['Suspeita clínica',p.susp]];
@@ -138,7 +145,7 @@ function prev(){
    <div class="ti">${esc(cur.titulo)}<br>${esc(fdata(cur.data))}</div>
    ${blocos().map(b=>b.tgi?`<div class="tg"><b><u>Segmento Gastrointestinal</u></b><b><u>Medidas Ultrassom</u></b><b><u>Valor de Referência</u></b>${cur.tgi.filter(r=>r.v.trim()).map(r=>`<b><u>${esc(r.s)}</u></b><span>${esc(r.v)}</span><span>${esc(r.r)}</span>`).join('')}</div>`:`<p${b.cont?' style="margin-top:-12px"':''}>${b.lab?`<b>${esc(b.lab)}</b> `:''}${hl(b.txt)}</p>`).join('')}
    <p><b>Impressão Diagnóstica:</b></p>
-   ${impLinhas().map(l=>`<p style="margin-left:24px;text-indent:-14px;text-align:left">• ${l.b?`<b>${esc(l.b)}</b> `:''}${hl(l.t)}</p>`).join('')}
+   ${impLinhas().map(l=>`<p style="margin:0 0 2px 24px;text-indent:-14px;text-align:left">• ${l.b?`<b>${esc(l.b)}</b> `:''}${hl(l.t)}</p>`).join('')}
    ${cur.refs.trim()?`<p style="text-align:left"><b>Referências:</b><br>${esc(cur.refs).replace(/\n/g,'<br>')}</p>`:''}
    ${ims.length?`<div class="pimgs">${ims.map(i=>`<img src="${esc(imgUrl(i))}" alt="" style="filter:brightness(${i.b||100}%) contrast(${i.c||100}%)">`).join('')}</div>`:''}
   </div><div class="ft" role="img" aria-label="Assinatura da Dra. Catherine Bicca Fragoso e rodapé"></div></div>
@@ -262,7 +269,7 @@ $('bHist').onclick=historico;$('bEquipe').onclick=equipe;$('bSenha').onclick=nov
 $('bSair').onclick=async()=>{clearTimeout(saveT);await flush();await SB.auth.signOut();location.reload()};
 $('bDup').onclick=()=>{const n=JSON.parse(JSON.stringify(cur));n.id=uid();n.pac.nome='';n.imgs=[];n.status='rascunho';n.data=hoje();n.criado=Date.now();cur=n;vk=0;LISTA.push(JSON.parse(JSON.stringify(n)));tab='pac';mostrar('edit');marcar();toast('Laudo duplicado sem as imagens. Preencha o novo paciente.')};
 $('bDel').onclick=()=>confirmar('Excluir este laudo? Não dá para desfazer.','Excluir',async()=>{const id=cur.id;clearTimeout(saveT);dirty=false;try{await apagarDoc(id);LISTA=LISTA.filter(x=>x.id!==id);mostrar('lista');toast('Laudo excluído.')}catch(e){toast('Não foi possível excluir.')}});
-$('bModelo').onclick=()=>escolherEspecie('Recarregar modelo dos órgãos',(e,s)=>confirmar('Isso troca todo o texto dos órgãos pelo modelo normal. Continuar?','Recarregar',()=>{const n=novoLaudo(e,s);cur.pac.especie=e;cur.pac.sexo=s;cur.orgs=n.orgs;cur.tgi=n.tgi;cur.refs=n.refs;cur.impAuto=true;cur.imp=SEM_ALT;aberto=n.orgs[0].k;titulo();irPara('ana');marcar()}));
+$('bModelo').onclick=()=>escolherEspecie('Recarregar modelo dos órgãos',(e,s)=>confirmar('Isso troca todo o texto dos órgãos pelo modelo normal. Continuar?','Recarregar',()=>{const n=novoLaudo(e,s);cur.pac.especie=e;cur.pac.sexo=s;cur.orgs=n.orgs;cur.tgi=n.tgi;cur.refs=n.refs;cur.impAuto=true;cur.imp=gerarImpDe(cur);aberto=n.orgs[0].k;titulo();irPara('ana');marcar()}));
 $('q').oninput=e=>{busca=e.target.value;renderLista()};
 $('fStatus').onclick=e=>{const b=e.target.closest('button');if(!b)return;filtro=b.dataset.s;$('fStatus').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderLista()};
 addEventListener('beforeunload',()=>{if(dirty)flush()});
