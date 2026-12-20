@@ -207,3 +207,18 @@ async function sincronizarTutor(){
 }
 const _contatos=contatos;
 contatos=function(){const r=_contatos();const c=cur.contato;if(c&&(c.wa||c.email)){r.tut=r.tut?{...r.tut,telefone:c.wa||r.tut.telefone,email:c.email||r.tut.email}:{telefone:c.wa||'',email:c.email||''}}return r};
+
+/* ---------- laudos antigos ganham os órgãos novos do modelo ---------- */
+function normalizarOrgs(d){
+  if(!d||!d.orgs)return false;let mudou=false;const esp=d.pac.especie,sx=d.pac.sexo;
+  const ut=d.orgs.find(o=>o.k==='ut');
+  if(ut&&ut.text==='Não individualizados neste exame.'&&!ut.chips.length){ut.text=tpl(esp,'ut').text;ut.on=sx==='F';ut.m={};mudou=true}
+  const ord=modelo(esp).map(t=>t.k);
+  ord.forEach((k,i)=>{if(d.orgs.some(o=>o.k===k))return;const t=tpl(esp,k);
+    const novo={k,on:!t.off&&(!t.sex||t.sex===sx),text:t.text,chips:[],m:{},prev:{}};
+    const depois=ord.slice(i+1).map(x=>d.orgs.findIndex(o=>o.k===x)).filter(x=>x>=0);
+    d.orgs.splice(depois.length?Math.min(...depois):d.orgs.length,0,novo);mudou=true});
+  return mudou;
+}
+const _abrir=abrir;
+abrir=async function(id){await _abrir(id);if(cur&&normalizarOrgs(cur)&&!somenteLeitura()){marcar();if(tab==='ana')renderTab()}};
