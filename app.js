@@ -1,5 +1,5 @@
 
-const ORG_SIG={fig:['FIG'],vb:['VB'],panc:['PANC'],est:['EST','FG','CG'],alc:['DUO','JEJ','ILE','JICC','CECO','CA','CD'],baco:['BC','BACO'],rins:['RE','RD'],adr:['AE','AD'],bex:['BX'],prost:['PROST'],test:['TE','TD'],ut:['UT','OV'],linf:['LN']};
+const ORG_SIG={fig:['FIG'],vb:['VB'],panc:['PANC'],est:['EST','FG','CG'],alc:['DUO','JEJ','ILE','JICC','CECO','CA','CD'],baco:['BC','BACO'],rins:['RE','RD'],adr:['AE','AD'],bex:['BX'],prost:['PROST'],test:['TE','TD'],ov:['OE','OD','OV'],ut:['UT','CU'],linf:['LN']};
 /* ===================== estado ===================== */
 const SB=supabase.createClient('https://gknmuxtmvxsulglrwela.supabase.co','sb_publishable_mBaLtjCh0x1j40TcWt2lUw_L9tcZiZ3');
 let PERFIL=null,PERFIS={},ME=null,ADMIN=false,URLS={},pres=null,pendRemoto=null;

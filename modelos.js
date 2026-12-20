@@ -50,14 +50,19 @@ const CAO=[
    {id:'crd',label:'Cristalúria discreta',reps:[['repleta por conteúdo anecogênico.','repleta por conteúdo anecogênico, com presença de discreta quantidade de pontos hiperecogênicos flutuantes ao balotamento.']],imp:'Mineralizações/Cristalúria em discreta quantidade'},
    {id:'cri',label:'Cristalúria importante',reps:[['repleta por conteúdo anecogênico.','repleta por conteúdo anecogênico, com presença de importante quantidade de pontos hiperecogênicos flutuantes ao balotamento.']],imp:'Mineralizações/Cristalúria em importante quantidade'},
    {id:'cis',label:'Parede espessada',reps:[['parede normoespessa','parede espessada e irregular']],imp:'Cistite'}]},
- {k:'prost',label:'Próstata',sex:'M',imp:'Imagens prostática sugerem',text:'Em topografia habitual, simétrica, arredondada, dimensões preservadas (__cm x __cm - altura x largura), contornos regulares e definidos, ecotextura e ecogenicidade do parênquima preservados.',
-  ms:[M('alt','Altura','dimensões '+W+' \\(','\\s?cm x'),M('lar','Largura','\\([\\d,_]+cm x ','\\s?cm')],
+ {k:'prost',label:'Próstata',sex:'M',imp:'Imagens prostática sugerem',text:'Em topografia habitual, simétrica, bilobada, dimensões preservadas (__cm x __cm x __cm - comprimento x altura x largura), contornos regulares e definidos, ecotextura e ecogenicidade do parênquima preservados.',
+  ms:[M('com','Compr.','dimensões '+W+' \\(','\\s?cm x'),M('alt','Altura','\\([\\d,_]+cm x ','\\s?cm x [\\d,_]+cm -'),M('lar','Largura','\\([\\d,_]+cm x [\\d,_]+cm x ','\\s?cm -')],
   chips:[{id:'hip',label:'Hiperplasia',reps:[['dimensões preservadas','dimensões aumentadas']],imp:'Hiperplasia prostática'},
    {id:'cis',label:'Cistos',reps:[['parênquima preservados.','parênquima aumentada, com presença de múltiplas estruturas de aspecto císticos, dispersos pelo parênquima.']],imp:'Alteração degenerativa crônica com presença de múltiplas áreas císticas'}]},
  {k:'test',label:'Testículos',sex:'M',imp:'Imagens testiculares sugerem',text:'Em topografia habitual, simétricos, dimensões preservadas (TE __cm) (TD __cm), com contornos regulares e definidos, ecotextura e ecogenicidade do parênquima mantida, linha mediastinal preservada.',
   ms:[M('te','TE','\\(TE ?','\\s?cm\\)'),M('td','TD','\\(TD ?','\\s?cm\\)')],
   chips:[{id:'crp',label:'Criptorquidia',reps:[['Em topografia habitual','Ambos em cavidade abdominal']],imp:'Criptorquidia/Testículos ectópicos em cavidade abdominal'}]},
- {k:'ut',label:'Útero e ovários',sex:'F',off:true,imp:'Imagens uterinas sugerem',text:'Não individualizados neste exame.',chips:[]},
+ {k:'ov',label:'Ovários',sex:'F',imp:'Imagens ovarianas sugerem',text:'Em topografia habitual, dimensões preservadas (OE __cm/OD __cm), contornos regulares e definidos, parênquima de ecotextura e ecogenicidade mantida.',
+  ms:[M('oe','OE','\\(OE ?','\\s?cm/'),M('od','OD','OD ?','\\s?cm\\)')],
+  chips:[{id:'ni',label:'Não individualizados',set:'Não individualizados neste exame.',imp:''}]},
+ {k:'ut',label:'Corpo e cornos uterinos',sex:'F',imp:'Imagens uterinas sugerem',text:'De dimensões normais, medindo aproximadamente __cm em corpo uterino, __cm em corno uterino esquerdo e __cm em corno uterino direito, com paredes normoespessas, sem evidências de conteúdo intraluminal.',
+  ms:[M('cp','Corpo','aproximadamente ','\\s?cm em corpo'),M('ce','Corno esq.','corpo uterino, ','\\s?cm em corno uterino esquerdo'),M('cd','Corno dir.','esquerdo e ','\\s?cm em corno uterino direito')],
+  chips:[{id:'ni',label:'Não individualizado',set:'Não individualizado neste exame.',imp:''}]},
  {k:'linf',label:'Linfonodos',imp:'Imagens de linfonodos sugerem',text:'Sem sinais de alterações ultrassonográficas neste exame.',
   ms:[M('c','Compr.','cerca de ','\\s?cm x'),M('l','Larg.','cerca de [\\d,_]+cm x ','\\s?cm')],
   chips:[{id:'rea',label:'Linfonodo reacional',set:'Linfonodo __ em maior evidência, de dimensões discretamente aumentadas, contornos definidos e regulares, ecogenicidade pouco reduzida e ecotextura homogênea, medindo cerca de __cm x __cm – Sugestivo de linfonodo reacional inflamatório.',imp:''}]},
@@ -106,7 +111,7 @@ const GATO_DIF={
 const TGI=[['Fundo gástrico','0,20 cm (0,17 - 0,22 cm)',.22],['Duodeno','0,22 cm (0,2 - 0,24 cm)',.24],['Jejuno','0,23 cm (0,21 - 0,25 cm)',.25],['Íleo distal','0,32 cm',.32],['Junção ileocecocólica (JICC)','0,32 cm',.32],['Ceco','0,25 - 0,30 cm (fundo cecal)',.30],['Cólon ascendente','0,15 cm (0,14 -0,17 cm)',.17],['Cólon descendente','0,15 cm (0,14 -0,17 cm)',.17]];
 const REFS_GATO='PENNICK E D,ANJOU, 2015\nTORROJA, et al.;2015\nAUGUST, 2010.\nSAUNDERS, J. 2010\nNYMAN et al.; 2004';
 const SEM_ALT='Imagens ultrassonográficas sem alterações dignas de nota para espécie e idade referida.';
-const SIGLAS=['FIG','VB','PANC','EST','DUO','JEJ','ILE','JICC','CECO','CA','CD','BC','RE','RD','AE','AD','BX','PROST','TE','TD','UT','LN'];
+const SIGLAS=['FIG','VB','PANC','EST','DUO','JEJ','ILE','JICC','CECO','CA','CD','BC','RE','RD','AE','AD','BX','PROST','TE','TD','OE','OD','UT','LN'];
 
 function modelo(esp){
   if(esp==='canina')return CAO;
